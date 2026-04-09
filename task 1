@@ -1,0 +1,73 @@
+# =================================================================
+# PROJECT: NLP Text Summarizer Tool
+# DESCRIPTION: Summarizes lengthy articles using word frequency logic.
+# ENVIRONMENT: Works on any Python compiler (Online or Offline).
+# =================================================================
+
+def generate_nlp_summary(text, top_n=2):
+    """
+    Function to summarize text without external libraries.
+    1. Removes stopwords
+    2. Calculates word frequency
+    3. Scores sentences based on word importance
+    """
+    
+    # List of common filler words (Stopwords) to ignore
+    stopwords = [
+        "a", "an", "the", "and", "or", "but", "if", "then", "else", 
+        "is", "are", "was", "were", "to", "for", "with", "in", "on", "at"
+    ]
+    
+    # --- STEP 1: Process Words ---
+    words = text.lower().split()
+    word_freq = {}
+    
+    for word in words:
+        # Remove punctuation from words
+        clean_word = "".join(char for char in word if char.isalnum())
+        if clean_word and clean_word not in stopwords:
+            word_freq[clean_word] = word_freq.get(clean_word, 0) + 1
+            
+    # --- STEP 2: Score Sentences ---
+    # We split the text into sentences using full stops
+    sentences = text.split('.')
+    sentence_scores = {}
+    
+    for sentence in sentences:
+        clean_sentence = sentence.strip()
+        if not clean_sentence:
+            continue
+            
+        for word in clean_sentence.lower().split():
+            clean_word = "".join(char for char in word if char.isalnum())
+            if clean_word in word_freq:
+                # Assign score based on word frequency
+                sentence_scores[clean_sentence] = sentence_scores.get(clean_sentence, 0) + word_freq[clean_word]
+
+    # --- STEP 3: Build Summary ---
+    # Sort sentences by score and pick the top ones
+    top_sentences = sorted(sentence_scores.items(), key=lambda x: x[1], reverse=True)[:top_n]
+    
+    # Arrange them and return as a string
+    summary = ". ".join([s[0] for s in top_sentences])
+    return summary + "." if summary else "No summary available."
+
+# --- MAIN EXECUTION BLOCK ---
+if __name__ == "__main__":
+    # Example Article for Task Demonstration
+    input_article = """
+    Python is an amazing language for data science and AI. 
+    It has a massive library support that makes complex tasks very easy. 
+    Natural Language Processing is one such field where Python shines. 
+    By using word frequencies, we can identify the core meaning of any article. 
+    This allows us to create summaries that save time and improve efficiency.
+    """
+
+    print("--- INPUT TEXT ---")
+    print(input_article.strip())
+
+    print("\n" + "="*30)
+    print("--- GENERATED SUMMARY ---")
+    summary_result = generate_nlp_summary(input_article, 2)
+    print(summary_result)
+    print("="*30)
